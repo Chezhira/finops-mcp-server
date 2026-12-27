@@ -285,9 +285,10 @@ def decide(
     tid = tenant_id or TENANT_ID
     if decision not in ("approved", "rejected", "escalated"):
         return "❌ decision must be one of: approved, rejected, escalated"
-    payload = {"decision": decision}
-    if reason:
-        payload["reason"] = reason
+    if decision == "escalated" and not (reason or "").strip():
+        return "Escalation reason required"
+    payload = {"decision": "ESCALATE" if decision == "escalated" else decision.upper(),
+               "notes": (reason or "").strip()}
     return _post(f"/suggestions/{tid}/{suggestion_id}/decide", payload)
 
 
